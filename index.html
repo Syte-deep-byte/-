@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Открытка для мамы</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at center, #fff0f5 0%, #fce7f3 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    perspective: 1200px;
+  }
+
+  .card-scene {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    cursor: pointer;
+  }
+
+  /* КОНВЕРТ */
+  .envelope {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border-radius: 12px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(0,0,0,0.03);
+    transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1), opacity 1s ease;
+    z-index: 2;
+  }
+
+  /* Верхний клапан */
+  .envelope-flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-left: 160px solid transparent;
+    border-right: 160px solid transparent;
+    border-top: 120px solid #f1f5f9;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s;
+    transform-origin: top;
+    z-index: 3;
+    border-radius: 12px 12px 0 0;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05));
+  }
+
+  /* Печать */
+  .seal {
+    position: absolute;
+    top: 95px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 42px;
+    height: 42px;
+    background: radial-gradient(circle at 30% 30%, #ff4d4d, #cc0000);
+    border-radius: 50%;
+    z-index: 4;
+    box-shadow: inset 0 -3px 5px rgba(0,0,0,0.2), 0 4px 8px rgba(204,0,0,0.4);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .seal::after {
+    content: '❤️';
+    font-size: 20px;
+  }
+
+  /* КНОПКА */
+  .btn-open {
+    position: absolute;
+    bottom: -70px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 14px 40px;
+    background: linear-gradient(135deg, #111827 0%, #db2777 100%);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(219,39,119,0.3);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 5;
+  }
+
+  .btn-open:hover {
+    transform: translateX(-50%) translateY(-3px);
+    box-shadow: 0 15px 25px rgba(219,39,119,0.4);
+  }
+
+  /* ЛИСТОК */
+  .letter {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 25px 20px;
+    box-sizing: border-box;
+    z-index: 1;
+    opacity: 0;
+    transform: translateY(0) scale(0.95);
+    transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+    overflow-y: auto;
+    box-shadow: 0 0 0 rgba(0,0,0,0);
+  }
+
+  .letter-text {
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: #334155;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  /* --- АНИМАЦИЯ ОТКРЫТИЯ --- */
+  .card-scene.open .envelope {
+    transform: translateY(60px) scale(0.95);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .card-scene.open .envelope-flap {
+    transform: rotateX(180deg);
+    z-index: 0;
+  }
+
+  .card-scene.open .seal {
+    opacity: 0;
+    transform: translateX(-50%) scale(0);
+  }
+
+  .card-scene.open .letter {
+    opacity: 1;
+    transform: translateY(-40px) scale(1.05);
+    z-index: 10;
+    height: 440px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.02);
+  }
+  
+  /* Кнопка исчезает после открытия */
+  .card-scene.open .btn-open {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(20px);
+  }
+
+  /* Кнопка закрытия (появляется на самом листке) */
+  .btn-close {
+    display: none;
+    margin: 20px auto 0;
+    padding: 10px 24px;
+    background: #f1f5f9;
+    color: #64748b;
+    border: none;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .btn-close:hover { background: #e2e8f0; }
+
+  .card-scene.open .btn-close {
+    display: block;
+    animation: fadeIn 1s ease 0.5s forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card-scene" id="scene">
+  <div class="letter">
+    <div class="letter-text">
+      Привет, мам! <br><br>
+      Я всегда готов тебе помочь. Ты самая любимая мама на свете! Это я сделал для тебя. ❤️ <br><br>
+      Когда тебе грустно, то и мне грустно. Тебе можно высказаться и снять камень с души. Я всегда тебя буду любить.<br><br>
+      Можно, пожалуйста, 40 рублей в КС? Я тебя очень сильно люблю! ❤️
+    </div>
+    <button class="btn-close" id="btnClose">Закрыть открытку</button>
+  </div>
+  
+  <div class="envelope"></div>
+  <div class="envelope-flap"></div>
+  <div class="seal"></div>
+  
+  <button class="btn-open" id="btnOpen">Открыть</button>
+</div>
+
+<script>
+  const scene = document.getElementById('scene');
+  const btnOpen = document.getElementById('btnOpen');
+  const btnClose = document.getElementById('btnClose');
+
+  btnOpen.addEventListener('click', (e) => {
+    e.stopPropagation();
+    scene.classList.add('open');
+  });
+
+  btnClose.addEventListener('click', (e) => {
+    e.stopPropagation();
+    scene.classList.remove('open');
+  });
+</script>
+
+</body>
+</html>
